@@ -90,14 +90,16 @@ def main(args):
     permutation_spec_visual = CLIP_Visual_PermutationSpecBuilder(
         depth=clip_a.visual.transformer.layers).create_permutation_spec()
 
-    # permutations_path = Path(args.base_folder, "permutations", args.arch)
-    permutations_path = Path("./permutations/permutations_backup", args.arch)
+    permutations_path = Path(args.base_folder, "permutations", args.arch)
+    # permutations_path = Path("./permutations/permutations_backup", args.arch)
 
-    if os.path.exists(Path(permutations_path, f'permutations_visual_{args.pretraining_backbone_A}_to_{args.pretraining_backbone_B}_{args.seed}.pkl')):
-        with open(Path(permutations_path, f'permutations_visual_{args.pretraining_backbone_A}_to_{args.pretraining_backbone_B}_{args.seed}.pkl'), 'rb') as f:
-            permutation_visual = pickle.load(f)
-        with open(Path(permutations_path, f'heads_permutation_visual_{args.pretraining_backbone_A}_to_{args.pretraining_backbone_B}_{args.seed}.pkl'), 'rb') as f:
-            heads_permutation_visual = pickle.load(f)
+    # Save and load both permutation_visual and heads_permutation_visual in a single pickle file for reproducibility
+    perm_file = Path(permutations_path, f'permutations_visual_{args.pretraining_backbone_A}_to_{args.pretraining_backbone_B}_{args.seed}.pkl')
+    if os.path.exists(perm_file):
+        with open(perm_file, 'rb') as f:
+            # Load both objects as a tuple (permutation_visual, heads_permutation_visual)
+            permutation_visual, heads_permutation_visual = pickle.load(f)
+        logger.info(f"[TransFusion] Loaded visual and heads permutation from {perm_file}")
     else:
         if not os.path.exists(permutations_path):
             os.makedirs(permutations_path)
@@ -112,10 +114,10 @@ def main(args):
 
         permutation_visual, heads_permutation_visual = weight_matcher.run()
 
-        with open(Path(permutations_path, f'permutations_visual_{args.pretraining_backbone_A}_to_{args.pretraining_backbone_B}_{args.seed}.pkl'), 'wb') as f:
-            pickle.dump(permutation_visual, f)
-        with open(Path(permutations_path, f'heads_permutation_visual_{args.pretraining_backbone_A}_to_{args.pretraining_backbone_B}_{args.seed}.pkl'), 'wb') as f:
-            pickle.dump(heads_permutation_visual, f)
+        with open(perm_file, 'wb') as f:
+            # Save both objects as a tuple
+            pickle.dump((permutation_visual, heads_permutation_visual), f)
+        logger.info(f"[TransFusion] Saved visual and heads permutation to {perm_file}")
 
     # PERMUTED TASK VECTOR
     t_perm = TaskVector(vector=apply_permutation_to_statedict(permutation_spec_visual,

@@ -207,10 +207,6 @@ class ResNet50PermutationSpecBuilder(PermutationSpecBuilder):
     """
     Builder for permutation specifications for ResNet50 architectures.
     """
-    """
-    Classe ResNet50 che definisce i permutazioni tra i layer, utilizzando 3 convoluzioni per blocco.
-    """
-
     def __init__(self) -> None:
         pass
 
